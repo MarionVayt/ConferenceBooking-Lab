@@ -1,4 +1,6 @@
-using ConferenceBookingApi.Models;
+using ConferenceBookingApi.DTOs;
+using ConferenceBookingApi.Entities;
+using ConferenceBookingApi.Repositories;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ConferenceBookingApi.Controllers;
@@ -7,60 +9,81 @@ namespace ConferenceBookingApi.Controllers;
 [Route("api/[controller]")]
 public class RoomsController : ControllerBase
 {
-    [HttpGet]
-    public IActionResult GetAllRooms() => Ok(DataStore.Rooms);
-    
-    [HttpGet("{id}")]
-    public IActionResult GetRoomById(int id)
+    private readonly IRoomRepository _roomRepository;
+
+    public RoomsController(IRoomRepository roomRepository)
     {
-        var room = DataStore.Rooms.FirstOrDefault(r => r.Id == id);
-        return room == null ? NotFound() : Ok(room);
+        _roomRepository = roomRepository;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetAllRooms()
+    {
+        var rooms = await _roomRepository.GetAllAsync();
+        return Ok(rooms.Select(r => new RoomDto(r.Id, r.Name, r.Capacity, r.BasePricePerHour)));
+    }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetRoomById(int id)
+    {
+        var room = await _roomRepository.GetByIdAsync(id);
+        if (room == null) return NotFound();
+        return Ok(new RoomDto(room.Id, room.Name, room.Capacity, room.BasePricePerHour));
     }
 
     [HttpPost]
-    public IActionResult CreateRoom(Room room)
+    public async Task<IActionResult> CreateRoom([FromBody] CreateRoomDto dto)
     {
-        room.Id = DataStore.Rooms.Any() ? DataStore.Rooms.Max(r => r.Id) + 1 : 1;
-        DataStore.Rooms.Add(room);
-        return CreatedAtAction(nameof(GetRoomById), new { id = room.Id }, room);
+        var room = new Room
+        {
+            Name = dto.Name,
+            Capacity = dto.Capacity,
+            BasePricePerHour = dto.BasePricePerHour
+        };
+
+        var created = await _roomRepository.AddAsync(room);
+        var resultDto = new RoomDto(created.Id, created.Name, created.Capacity, created.BasePricePerHour);
+        return CreatedAtAction(nameof(GetRoomById), new { id = created.Id }, resultDto);
     }
-    
+
     [HttpPut("{id}")]
-    public IActionResult UpdateRoom(int id, Room updatedRoom)
+    public async Task<IActionResult> UpdateRoom(int id, [FromBody] UpdateRoomDto dto)
     {
-        var room = DataStore.Rooms.FirstOrDefault(r => r.Id == id);
+        var room = await _roomRepository.GetByIdAsync(id);
         if (room == null) return NotFound();
 
-        room.Name = updatedRoom.Name;
-        room.Capacity = updatedRoom.Capacity;
-        room.BasePricePerHour = updatedRoom.BasePricePerHour;
-        return Ok(room);
+        room.Name = dto.Name;
+        room.Capacity = dto.Capacity;
+        room.BasePricePerHour = dto.BasePricePerHour;
+
+        await _roomRepository.UpdateAsync(room);
+        return Ok(new RoomDto(room.Id, room.Name, room.Capacity, room.BasePricePerHour));
     }
-    
+
     [HttpDelete]
-    public IActionResult DeleteAllRooms()
+    public async Task<IActionResult> DeleteAllRooms()
     {
-        DataStore.Rooms.Clear();
-        DataStore.Bookings.Clear(); 
+        await _roomRepository.DeleteAllAsync();
         return NoContent();
     }
-    
+
     [HttpDelete("{id}")]
-    public IActionResult DeleteRoom(int id)
+    public async Task<IActionResult> DeleteRoom(int id)
     {
-        var room = DataStore.Rooms.FirstOrDefault(r => r.Id == id);
+        var room = await _roomRepository.GetByIdAsync(id);
         if (room == null) return NotFound();
 
-        DataStore.Rooms.Remove(room);
-        DataStore.Bookings.RemoveAll(b => b.RoomId == id); 
+        await _roomRepository.DeleteAsync(id);
         return NoContent();
     }
-    
+
     [HttpGet("{id}/bookings")]
-    public IActionResult GetBookingsForRoom(int id)
+    public async Task<IActionResult> GetBookingsForRoom(int id)
     {
-        if (!DataStore.Rooms.Any(r => r.Id == id)) return NotFound("Зал не знайдено");
-        var roomBookings = DataStore.Bookings.Where(b => b.RoomId == id).ToList();
-        return Ok(roomBookings);
+        var room = await _roomRepository.GetByIdAsync(id);
+        if (room == null) return NotFound("Зал не знайдено");
+
+        var bookings = await _roomRepository.GetBookingsByRoomIdAsync(id);
+        return Ok(bookings.Select(b => new BookingDto(b.Id, b.RoomId, b.StartDate, b.DurationInHours)));
     }
 }

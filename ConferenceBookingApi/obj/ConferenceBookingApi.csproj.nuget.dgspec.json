@@ -1,31 +1,25 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\vusat\\Desktop\\КПІ 5 сем\\Розробка вебзастосунків\\Lab1\\conference-booking-api\\ConferenceBookingApi\\ConferenceBookingApi.csproj": {}
+    "C:\\Users\\vusat\\Desktop\\ConferenceBooking-Lab\\ConferenceBookingApi\\ConferenceBookingApi.csproj": {}
   },
   "projects": {
-    "C:\\Users\\vusat\\Desktop\\КПІ 5 сем\\Розробка вебзастосунків\\Lab1\\conference-booking-api\\ConferenceBookingApi\\ConferenceBookingApi.csproj": {
+    "C:\\Users\\vusat\\Desktop\\ConferenceBooking-Lab\\ConferenceBookingApi\\ConferenceBookingApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\vusat\\Desktop\\КПІ 5 сем\\Розробка вебзастосунків\\Lab1\\conference-booking-api\\ConferenceBookingApi\\ConferenceBookingApi.csproj",
+        "projectUniqueName": "C:\\Users\\vusat\\Desktop\\ConferenceBooking-Lab\\ConferenceBookingApi\\ConferenceBookingApi.csproj",
         "projectName": "ConferenceBookingApi",
-        "projectPath": "C:\\Users\\vusat\\Desktop\\КПІ 5 сем\\Розробка вебзастосунків\\Lab1\\conference-booking-api\\ConferenceBookingApi\\ConferenceBookingApi.csproj",
+        "projectPath": "C:\\Users\\vusat\\Desktop\\ConferenceBooking-Lab\\ConferenceBookingApi\\ConferenceBookingApi.csproj",
         "packagesPath": "C:\\Users\\vusat\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\vusat\\Desktop\\КПІ 5 сем\\Розробка вебзастосунків\\Lab1\\conference-booking-api\\ConferenceBookingApi\\obj\\",
+        "outputPath": "C:\\Users\\vusat\\Desktop\\ConferenceBooking-Lab\\ConferenceBookingApi\\obj\\",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-        ],
         "configFilePaths": [
-          "C:\\Users\\vusat\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+          "C:\\Users\\vusat\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
-          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -45,13 +39,17 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net10.0": {
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
+            "FluentValidation.AspNetCore": {
+              "target": "Package",
+              "version": "[11.3.1, )"
+            },
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
               "version": "[10.0.12, )"
@@ -64,7 +62,13 @@
             },
             "Microsoft.EntityFrameworkCore.Sqlite": {
               "target": "Package",
-              "version": "[10.0.12, )"
+              "version": "[10.0.14, )"
+            },
+            "Microsoft.EntityFrameworkCore.Tools": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[10.0.14, )"
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
@@ -90,7 +94,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Users\\vusat\\.dotnet\\sdk\\10.0.100/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Users\\vusat\\.dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

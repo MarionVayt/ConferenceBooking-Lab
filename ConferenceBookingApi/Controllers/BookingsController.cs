@@ -1,4 +1,6 @@
-using ConferenceBookingApi.Models;
+using ConferenceBookingApi.DTOs;
+using ConferenceBookingApi.Entities;
+using ConferenceBookingApi.Repositories;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ConferenceBookingApi.Controllers;
@@ -7,71 +9,79 @@ namespace ConferenceBookingApi.Controllers;
 [Route("api/[controller]")]
 public class BookingsController : ControllerBase
 {
+    private readonly IBookingRepository _bookingRepository;
+    private readonly IRoomRepository _roomRepository;
+
+    public BookingsController(IBookingRepository bookingRepository, IRoomRepository roomRepository)
+    {
+        _bookingRepository = bookingRepository;
+        _roomRepository = roomRepository;
+    }
 
     [HttpGet]
-    public IActionResult GetAllBookings() => Ok(DataStore.Bookings);
+    public async Task<IActionResult> GetAllBookings()
+    {
+        var bookings = await _bookingRepository.GetAllAsync();
+        return Ok(bookings.Select(b => new BookingDto(b.Id, b.RoomId, b.StartDate, b.DurationInHours)));
+    }
 
     [HttpGet("{id}")]
-    public IActionResult GetBookingById(int id)
+    public async Task<IActionResult> GetBookingById(int id)
     {
-        var booking = DataStore.Bookings.FirstOrDefault(b => b.Id == id);
-        return booking == null ? NotFound() : Ok(booking);
+        var booking = await _bookingRepository.GetByIdAsync(id);
+        if (booking == null) return NotFound();
+        return Ok(new BookingDto(booking.Id, booking.RoomId, booking.StartDate, booking.DurationInHours));
     }
 
     [HttpPost]
-    public IActionResult CreateBooking(Booking booking)
+    public async Task<IActionResult> CreateBooking([FromBody] CreateBookingDto dto)
     {
-        if (booking.StartDate < DateTime.Now)
-        {
-            return BadRequest("Неможливо створити бронювання в минулому часі.");
-        }
+        var room = await _roomRepository.GetByIdAsync(dto.RoomId);
+        if (room == null) return BadRequest("Залу з таким ID не існує.");
 
-        if (!DataStore.Rooms.Any(r => r.Id == booking.RoomId))
+        var booking = new Booking
         {
-            return BadRequest("Неможливо створити бронювання: вказаного залу не існує.");
-        }
+            RoomId = dto.RoomId,
+            StartDate = dto.StartDate,
+            DurationInHours = dto.DurationInHours
+        };
 
-        booking.Id = DataStore.Bookings.Any() ? DataStore.Bookings.Max(b => b.Id) + 1 : 1;
-        DataStore.Bookings.Add(booking);
-        return CreatedAtAction(nameof(GetBookingById), new { id = booking.Id }, booking);
+        var created = await _bookingRepository.AddAsync(booking);
+        var resultDto = new BookingDto(created.Id, created.RoomId, created.StartDate, created.DurationInHours);
+        return CreatedAtAction(nameof(GetBookingById), new { id = created.Id }, resultDto);
     }
 
     [HttpPut("{id}")]
-    public IActionResult UpdateBooking(int id, Booking updatedBooking)
+    public async Task<IActionResult> UpdateBooking(int id, [FromBody] UpdateBookingDto dto)
     {
-        if (updatedBooking.StartDate < DateTime.Now)
-        {
-            return BadRequest("Неможливо перенести бронювання на минулий час.");
-        }
-        
-        var booking = DataStore.Bookings.FirstOrDefault(b => b.Id == id);
+        var booking = await _bookingRepository.GetByIdAsync(id);
         if (booking == null) return NotFound();
 
-        if (!DataStore.Rooms.Any(r => r.Id == updatedBooking.RoomId))
-        {
-            return BadRequest("Вказаного залу не існує.");
-        }
+        var room = await _roomRepository.GetByIdAsync(dto.RoomId);
+        if (room == null) return BadRequest("Залу з таким ID не існує.");
 
-        booking.RoomId = updatedBooking.RoomId;
-        booking.StartDate = updatedBooking.StartDate;
-        booking.DurationInHours = updatedBooking.DurationInHours;
-        return Ok(booking);
+        booking.RoomId = dto.RoomId;
+        booking.StartDate = dto.StartDate;
+        booking.DurationInHours = dto.DurationInHours;
+
+        await _bookingRepository.UpdateAsync(booking);
+        return Ok(new BookingDto(booking.Id, booking.RoomId, booking.StartDate, booking.DurationInHours));
     }
 
     [HttpDelete]
-    public IActionResult DeleteAllBookings()
+    public async Task<IActionResult> DeleteAllBookings()
     {
-        DataStore.Bookings.Clear();
+        await _bookingRepository.DeleteAllAsync();
         return NoContent();
     }
-    
+
     [HttpDelete("{id}")]
-    public IActionResult DeleteBooking(int id)
+    public async Task<IActionResult> DeleteBooking(int id)
     {
-        var booking = DataStore.Bookings.FirstOrDefault(b => b.Id == id);
+        var booking = await _bookingRepository.GetByIdAsync(id);
         if (booking == null) return NotFound();
 
-        DataStore.Bookings.Remove(booking);
+        await _bookingRepository.DeleteAsync(id);
         return NoContent();
     }
 }
