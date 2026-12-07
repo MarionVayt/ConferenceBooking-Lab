@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConferenceBooking — Система бронювання конференц-залів</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <div class="brand">
+                <div class="brand-logo">CB</div>
+                <div>
+                    <h1>ConferenceBooking</h1>
+                    <p>Клієнтська панель керування конференц-залами та бронюваннями</p>
+                </div>
+            </div>
+            <div class="api-config">
+                <label for="apiBaseUrl">REST API URL:</label>
+                <input type="text" id="apiBaseUrl" value="" placeholder="http://localhost:5136">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnReloadAll">Оновити дані</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Блок сповіщень про помилки та успішні операції -->
+        <div id="alertBox" class="alert hidden" role="alert"></div>
+
+        <!-- Зведена статистика -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Усього залів</span>
+                <strong class="stat-value" id="statRoomsCount">0</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Загальна місткість</span>
+                <strong class="stat-value" id="statTotalCapacity">0 осіб</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Активних бронювань</span>
+                <strong class="stat-value" id="statBookingsCount">0</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Заброньовано годин</span>
+                <strong class="stat-value" id="statTotalHours">0 год.</strong>
+            </div>
+        </section>
+
+        <!-- Навігаційні вкладки -->
+        <nav class="tabs">
+            <button type="button" class="tab-btn active" data-tab="roomsTab">Конференц-зали (/api/rooms)</button>
+            <button type="button" class="tab-btn" data-tab="bookingsTab">Бронювання (/api/bookings)</button>
+            <button type="button" class="tab-btn" data-tab="roomBookingsTab">Бронювання залу (/api/rooms/{id}/bookings)</button>
+        </nav>
+
+        <!-- ВКЛАДКА 1: КОНФЕРЕНЦ-ЗАЛИ -->
+        <section id="roomsTab" class="tab-content active">
+            <div class="two-columns">
+                <!-- Форма додавання / редагування залу -->
+                <div class="card">
+                    <h2 id="roomFormTitle">Додати новий зал</h2>
+                    <form id="roomForm">
+                        <input type="hidden" id="roomId">
+                        <div class="form-group">
+                            <label for="roomName">Назва залу (3–100 символів)</label>
+                            <input type="text" id="roomName" placeholder="Наприклад: Велика зала «Київ»" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="roomCapacity">Місткість (1–500 осіб)</label>
+                            <input type="number" id="roomCapacity" min="1" max="500" placeholder="50" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="roomPrice">Базова ціна за годину (грн)</label>
+                            <input type="number" id="roomPrice" min="1" step="0.01" placeholder="1200" required>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="btnSaveRoom">Створити зал</button>
+                            <button type="button" class="btn btn-secondary hidden" id="btnCancelRoomEdit">Скасувати</button>
+                        </div>
+                    </form>
+
+                    <hr class="divider">
+
+                    <!-- Пошук залу за ID (GET /api/rooms/{id}) -->
+                    <h3>Пошук залу за ID</h3>
+                    <div class="inline-search">
+                        <input type="number" id="searchRoomId" min="1" placeholder="Введіть ID залу">
+                        <button type="button" class="btn btn-secondary" id="btnFindRoomById">Знайти</button>
+                    </div>
+                    <div id="singleRoomResult" class="details-box hidden"></div>
+                </div>
+
+                <!-- Таблиця всіх залів -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Список конференц-залів</h2>
+                        <button type="button" class="btn btn-danger btn-sm" id="btnDeleteAllRooms">Видалити всі зали</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Назва</th>
+                                    <th>Місткість</th>
+                                    <th>Ціна / год.</th>
+                                    <th>Дії</th>
+                                </tr>
+                            </thead>
+                            <tbody id="roomsTableBody">
+                                <tr><td colspan="5" class="empty-row">Завантаження даних...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 2: БРОНЮВАННЯ -->
+        <section id="bookingsTab" class="tab-content">
+            <div class="two-columns">
+                <!-- Форма додавання / редагування бронювання -->
+                <div class="card">
+                    <h2 id="bookingFormTitle">Створити бронювання</h2>
+                    <form id="bookingForm">
+                        <input type="hidden" id="bookingId">
+                        <div class="form-group">
+                            <label for="bookingRoomId">Оберіть конференц-зал</label>
+                            <select id="bookingRoomId" required>
+                                <option value="">-- Оберіть зал --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="bookingStartDate">Дата та час початку оренди</label>
+                            <input type="datetime-local" id="bookingStartDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bookingDuration">Тривалість (годин)</label>
+                            <input type="number" id="bookingDuration" min="1" max="24" value="2" required>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="btnSaveBooking">Забронювати</button>
+                            <button type="button" class="btn btn-secondary hidden" id="btnCancelBookingEdit">Скасувати</button>
+                        </div>
+                    </form>
+
+                    <hr class="divider">
+
+                    <!-- Пошук бронювання за ID (GET /api/bookings/{id}) -->
+                    <h3>Пошук бронювання за ID</h3>
+                    <div class="inline-search">
+                        <input type="number" id="searchBookingId" min="1" placeholder="Введіть ID бронювання">
+                        <button type="button" class="btn btn-secondary" id="btnFindBookingById">Знайти</button>
+                    </div>
+                    <div id="singleBookingResult" class="details-box hidden"></div>
+                </div>
+
+                <!-- Таблиця всіх бронювань -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Усі бронювання</h2>
+                        <button type="button" class="btn btn-danger btn-sm" id="btnDeleteAllBookings">Видалити всі бронювання</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Зал</th>
+                                    <th>Початок оренди</th>
+                                    <th>Тривалість</th>
+                                    <th>Вартість</th>
+                                    <th>Дії</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookingsTableBody">
+                                <tr><td colspan="6" class="empty-row">Завантаження даних...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 3: БРОНЮВАННЯ КОНКРЕТНОГО ЗАЛУ -->
+        <section id="roomBookingsTab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Розклад бронювань обраного залу</h2>
+                    <div class="inline-search">
+                        <select id="filterRoomSelect">
+                            <option value="">-- Оберіть зал для перегляду розкладу --</option>
+                        </select>
+                        <button type="button" class="btn btn-primary" id="btnLoadRoomBookings">Показати бронювання</button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID бронювання</th>
+                                <th>ID залу</th>
+                                <th>Дата та час початку</th>
+                                <th>Тривалість (год.)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roomBookingsTableBody">
+                            <tr><td colspan="4" class="empty-row">Оберіть зал зі списку вище, щоб завантажити його бронювання.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Журнал виконаних Fetch API запитів -->
+        <section class="card log-panel">
+            <div class="card-header">
+                <h3>Журнал Fetch API запитів</h3>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnClearLog">Очистити журнал</button>
+            </div>
+            <ul id="fetchLogList" class="fetch-log-list"></ul>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

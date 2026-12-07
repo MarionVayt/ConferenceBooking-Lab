@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ConferenceBookingApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+48c744371e2ead543fa92677d849bb9a37900f8a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0fb8a3e4a60cd2c5a53cc957a786cfbe2922efc0")]
 [assembly: System.Reflection.AssemblyProductAttribute("ConferenceBookingApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ConferenceBookingApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

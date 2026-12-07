@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "dgSpecHash": "3LFPaY19Whg=",
-  "success": false,
+  "dgSpecHash": "3vQ/suRGY3w=",
+  "success": true,
   "projectFilePath": "C:\\Users\\vusat\\Desktop\\ConferenceBooking-Lab\\ConferenceBookingApi\\ConferenceBookingApi.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\vusat\\.nuget\\packages\\fluentvalidation\\11.11.0\\fluentvalidation.11.11.0.nupkg.sha512",
@@ -20,7 +20,7 @@
     "C:\\Users\\vusat\\.nuget\\packages\\microsoft.entityframeworkcore\\10.0.14\\microsoft.entityframeworkcore.10.0.14.nupkg.sha512",
     "C:\\Users\\vusat\\.nuget\\packages\\microsoft.entityframeworkcore.abstractions\\10.0.14\\microsoft.entityframeworkcore.abstractions.10.0.14.nupkg.sha512",
     "C:\\Users\\vusat\\.nuget\\packages\\microsoft.entityframeworkcore.analyzers\\10.0.14\\microsoft.entityframeworkcore.analyzers.10.0.14.nupkg.sha512",
-    "C:\\Users\\vusat\\.nuget\\packages\\microsoft.entityframeworkcore.design\\10.0.12\\microsoft.entityframeworkcore.design.10.0.12.nupkg.sha512",
+    "C:\\Users\\vusat\\.nuget\\packages\\microsoft.entityframeworkcore.design\\10.0.14\\microsoft.entityframeworkcore.design.10.0.14.nupkg.sha512",
     "C:\\Users\\vusat\\.nuget\\packages\\microsoft.entityframeworkcore.relational\\10.0.14\\microsoft.entityframeworkcore.relational.10.0.14.nupkg.sha512",
     "C:\\Users\\vusat\\.nuget\\packages\\microsoft.entityframeworkcore.sqlite\\10.0.14\\microsoft.entityframeworkcore.sqlite.10.0.14.nupkg.sha512",
     "C:\\Users\\vusat\\.nuget\\packages\\microsoft.entityframeworkcore.sqlite.core\\10.0.14\\microsoft.entityframeworkcore.sqlite.core.10.0.14.nupkg.sha512",
@@ -47,17 +47,5 @@
     "C:\\Users\\vusat\\.nuget\\packages\\system.composition.runtime\\9.0.0\\system.composition.runtime.9.0.0.nupkg.sha512",
     "C:\\Users\\vusat\\.nuget\\packages\\system.composition.typedparts\\9.0.0\\system.composition.typedparts.9.0.0.nupkg.sha512"
   ],
-  "logs": [
-    {
-      "code": "NU1605",
-      "level": "Error",
-      "message": "Warning As Error: Detected package downgrade: Microsoft.EntityFrameworkCore.Design from 10.0.14 to 10.0.12. Reference the package directly from the project to select a different version. \r\n ConferenceBookingApi -> Microsoft.EntityFrameworkCore.Tools 10.0.14 -> Microsoft.EntityFrameworkCore.Design (>= 10.0.14) \r\n ConferenceBookingApi -> Microsoft.EntityFrameworkCore.Design (>= 10.0.12)",
-      "projectPath": "C:\\Users\\vusat\\Desktop\\ConferenceBooking-Lab\\ConferenceBookingApi\\ConferenceBookingApi.csproj",
-      "filePath": "C:\\Users\\vusat\\Desktop\\ConferenceBooking-Lab\\ConferenceBookingApi\\ConferenceBookingApi.csproj",
-      "libraryId": "Microsoft.EntityFrameworkCore.Design",
-      "targetGraphs": [
-        "net10.0"
-      ]
-    }
-  ]
+  "logs": []
 }
