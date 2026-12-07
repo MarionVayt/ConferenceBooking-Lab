@@ -10,4 +10,5 @@ public interface IBookingRepository
     Task UpdateAsync(Booking booking);
     Task DeleteAsync(int id);
     Task DeleteAllAsync();
+    Task<bool> HasOverlappingBookingAsync(int roomId, DateTime startDate, int durationInHours, int? excludeBookingId = null);
 }

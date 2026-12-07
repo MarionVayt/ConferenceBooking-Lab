@@ -1,4 +1,6 @@
+using ConferenceBookingApi.Configuration;
 using ConferenceBookingApi.Data;
+using ConferenceBookingApi.Logging;
 using ConferenceBookingApi.Repositories;
 using FluentValidation;
 using FluentValidation.AspNetCore;
@@ -6,12 +8,21 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Logging.AddProvider(new FileLoggerProvider("logs/app.log"));
+
+builder.Services.Configure<BookingSettings>(
+    builder.Configuration.GetSection(BookingSettings.SectionName));
+
+builder.Services.AddMemoryCache();
+
 builder.Services.AddControllers();
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+                       ?? "Data Source=conference.db";
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite("Data Source=conference.db"));
+    options.UseSqlite(connectionString));
 
 builder.Services.AddScoped<IRoomRepository, RoomRepository>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
